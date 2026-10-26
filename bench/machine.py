@@ -71,10 +71,14 @@ def main() -> int:
         f"- OS: {platform.system()} {platform.release()} ({platform.machine()})",
         f"- Disk: {disk_type()}",
         f"- Docker: {run('docker', 'version', '--format', '{{.Server.Version}}') or 'unknown'}",
+        f"- Docker VM: {run('docker', 'info', '--format', '{{.NCPU}}') or '?'} CPUs, "
+        f"{round(int(run('docker', 'info', '--format', '{{.MemTotal}}') or 0) / 2**30, 1)} GB "
+        "(every container in the stack shares this allocation)",
         f"- Python: {platform.python_version()}",
         f"- Go: {run('go', 'version') or 'unknown'}",
         "",
-        "Benchmarks run every scenario three times and report the median; latency figures are localhost.",
+        "All timings are localhost inside Docker Desktop on this machine; "
+        "each result file records its run id and mode.",
     ]
     print("\n".join(lines))
     return 0
