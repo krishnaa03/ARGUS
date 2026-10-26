@@ -1,0 +1,70 @@
+gateway: api-gateway
+toxiproxy_url: http://localhost:8474
+services:
+  api-gateway:
+    container: argus-api-gateway
+    url: http://localhost:8080
+    admin_url: http://localhost:9080
+    depends_on: [orders]
+    downstream_proxies:
+      orders: gateway_orders
+    datastore_proxy: null
+  orders:
+    container: argus-orders
+    url: http://localhost:8081
+    admin_url: http://localhost:9081
+    depends_on: [inventory, payments, postgres]
+    downstream_proxies:
+      inventory: orders_inventory
+      payments: orders_payments
+      postgres: orders_postgres
+    datastore_proxy: orders_postgres
+  inventory:
+    container: argus-inventory
+    url: http://localhost:8082
+    admin_url: http://localhost:9082
+    depends_on: [redis]
+    downstream_proxies:
+      redis: inventory_redis
+    datastore_proxy: inventory_redis
+  payments:
+    container: argus-payments
+    url: http://localhost:8083
+    admin_url: http://localhost:9083
+    depends_on: [postgres]
+    downstream_proxies:
+      postgres: payments_postgres
+    datastore_proxy: payments_postgres
+infrastructure:
+  postgres:
+    container: argus-postgres
+  redis:
+    container: argus-redis
+  nats:
+    container: argus-nats
+  prometheus:
+    container: argus-prometheus
+  loki:
+    container: argus-loki
+  toxiproxy:
+    container: argus-toxiproxy
+banned: [postgres, redis, nats, prometheus, loki, toxiproxy]
+proxies:
+  gateway_orders:
+    listen: "0.0.0.0:18081"
+    upstream: "orders:8080"
+  orders_inventory:
+    listen: "0.0.0.0:18082"
+    upstream: "inventory:8080"
+  orders_payments:
+    listen: "0.0.0.0:18083"
+    upstream: "payments:8080"
+  orders_postgres:
+    listen: "0.0.0.0:15432"
+    upstream: "postgres:5432"
+  payments_postgres:
+    listen: "0.0.0.0:15433"
+    upstream: "postgres:5432"
+  inventory_redis:
+    listen: "0.0.0.0:16379"
+    upstream: "redis:6379"

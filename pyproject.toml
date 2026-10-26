@@ -1,0 +1,111 @@
+[project]
+name = "argus"
+version = "0.1.0"
+description = "Autonomous SRE agent swarm: detect, diagnose, gate, remediate and learn from incidents"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "MIT" }
+dependencies = [
+  "nats-py>=2.9,<3",
+  "pydantic>=2.9,<3",
+  "pydantic-settings>=2.6,<3",
+  "structlog>=24.4,<26",
+  "httpx>=0.27,<1",
+  "asyncpg>=0.30,<1",
+  "sqlalchemy[asyncio]>=2.0.36,<3",
+  "networkx>=3.4,<4",
+  "pyyaml>=6.0,<7",
+  "chromadb>=0.5.20,<2",
+  "fastembed>=0.4,<1",
+  "google-genai>=1.0,<2",
+  "openai>=1.55,<3",
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.32,<1",
+  "websockets>=13,<16",
+  "aiodocker>=0.24,<1",
+  "prometheus-client>=0.21,<1",
+  "jinja2>=3.1,<4",
+  "orjson>=3.10,<4",
+]
+
+[project.scripts]
+argus-observer = "argus.observer.main:run"
+argus-orchestrator = "argus.orchestrator.main:run"
+argus-diagnoser = "argus.diagnoser.main:run"
+argus-safety = "argus.safety.main:run"
+argus-remediator = "argus.remediator.main:run"
+argus-learner = "argus.learner.main:run"
+argus-dashboard = "argus.dashboard.main:run"
+argus-migrate = "argus.shared.db:run_migrations_cli"
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3,<9",
+  "pytest-asyncio>=0.24,<1",
+  "pytest-cov>=6.0,<7",
+  "pytest-timeout>=2.3,<3",
+  "hypothesis>=6.115,<7",
+  "mypy>=1.13,<2",
+  "ruff>=0.8,<1",
+  "testcontainers>=4.8,<5",
+  "respx>=0.21,<1",
+  "types-PyYAML>=6.0,<7",
+  "numpy>=2.0,<3",
+]
+
+[build-system]
+requires = ["hatchling>=1.26"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["agents/argus"]
+
+[tool.uv]
+package = true
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["agents", "tests", "bench"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP", "B", "ASYNC", "S", "C4", "SIM", "RUF", "PL", "PTH", "ERA", "T20"]
+ignore = ["S101", "S608", "ASYNC109", "PLC0415", "PLR0917", "PLR2004", "PLR0913", "RUF012", "S311", "S603", "S607"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S", "PLR", "T20", "ASYNC"]
+"bench/**" = ["T20", "PLR", "S"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["agents/argus"]
+mypy_path = "agents"
+plugins = ["pydantic.mypy"]
+warn_unreachable = true
+
+[[tool.mypy.overrides]]
+module = ["chromadb", "chromadb.*", "fastembed", "fastembed.*", "nats", "nats.*", "aiodocker", "aiodocker.*", "google", "google.*", "networkx", "networkx.*", "hypothesis", "hypothesis.*", "testcontainers", "testcontainers.*", "prometheus_client", "prometheus_client.*", "respx", "respx.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests/unit"]
+pythonpath = ["agents"]
+timeout = 120
+markers = [
+  "integration: needs Docker (NATS + Postgres via Testcontainers)",
+  "e2e: needs the full compose stack",
+]
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.coverage.run]
+source = ["agents/argus"]
+branch = true
+omit = ["agents/argus/*/main.py", "agents/argus/shared/llm/gemini.py", "agents/argus/shared/llm/openai.py", "agents/argus/shared/embeddings.py"]
+
+[tool.coverage.report]
+fail_under = 80
+show_missing = true
+skip_covered = true
