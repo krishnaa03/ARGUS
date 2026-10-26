@@ -1,0 +1,8 @@
+[
+  {"name": "gateway_orders", "listen": "0.0.0.0:18081", "upstream": "orders:8080", "enabled": true},
+  {"name": "orders_inventory", "listen": "0.0.0.0:18082", "upstream": "inventory:8080", "enabled": true},
+  {"name": "orders_payments", "listen": "0.0.0.0:18083", "upstream": "payments:8080", "enabled": true},
+  {"name": "orders_postgres", "listen": "0.0.0.0:15432", "upstream": "postgres:5432", "enabled": true},
+  {"name": "payments_postgres", "listen": "0.0.0.0:15433", "upstream": "postgres:5432", "enabled": true},
+  {"name": "inventory_redis", "listen": "0.0.0.0:16379", "upstream": "redis:6379", "enabled": true}
+]
