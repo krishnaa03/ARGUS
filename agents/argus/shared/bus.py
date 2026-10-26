@@ -225,6 +225,7 @@ class Bus:
                 await msg.respond(b"{}")
 
         await self.nc.subscribe(subject, cb=_cb)
+        await self.nc.flush()
 
     async def publish_core(self, subject: str, payload: BaseModel) -> None:
         await self.nc.publish(subject, payload.model_dump_json().encode())
@@ -237,6 +238,7 @@ class Bus:
                 log.error("core_handler_failed", subject=subject, exc_info=True)
 
         await self.nc.subscribe(subject, cb=_cb)
+        await self.nc.flush()
 
     def start_heartbeat(self, interval_sec: float = 10.0, healthy: Callable[[], bool] | None = None) -> None:
         async def _loop() -> None:

@@ -47,7 +47,7 @@ class Settings(BaseSettings):
     proposed_human_timeout_sec: int = Field(default=600, gt=0)
 
     verify_probes: int = Field(default=3, ge=1)
-    verify_probe_interval_sec: float = Field(default=5.0, gt=0)
+    verify_probe_interval_sec: float = Field(default=5.0, ge=0)
 
     log_level: str = "info"
     dashboard_host: str = "0.0.0.0"
