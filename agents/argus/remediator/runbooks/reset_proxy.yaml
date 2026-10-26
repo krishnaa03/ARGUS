@@ -1,0 +1,11 @@
+id: reset_proxy
+applies_to: [latency_injection, dependency_outage]
+action:
+  type: toxiproxy_reset
+  proxy: auto
+verify:
+  probes: 3
+  interval_sec: 5
+  require_error_rate_below: 0.05
+rollback:
+  type: none

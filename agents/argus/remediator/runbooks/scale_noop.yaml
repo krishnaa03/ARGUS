@@ -1,0 +1,10 @@
+id: scale_noop
+applies_to: [none]
+action:
+  type: noop
+verify:
+  probes: 1
+  interval_sec: 0
+  require_error_rate_below: 1.0
+rollback:
+  type: none

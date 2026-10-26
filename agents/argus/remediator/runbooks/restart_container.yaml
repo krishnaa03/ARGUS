@@ -1,0 +1,10 @@
+id: restart_container
+applies_to: [container_kill]
+action:
+  type: docker_restart
+verify:
+  probes: 3
+  interval_sec: 5
+  require_error_rate_below: 0.05
+rollback:
+  type: none

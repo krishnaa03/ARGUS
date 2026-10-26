@@ -1,0 +1,10 @@
+id: clear_fault
+applies_to: [cpu_spike, memory_leak, error_burst]
+action:
+  type: admin_clear_fault
+verify:
+  probes: 3
+  interval_sec: 5
+  require_error_rate_below: 0.05
+rollback:
+  type: none
