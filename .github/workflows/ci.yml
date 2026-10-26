@@ -1,0 +1,109 @@
+name: ci
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  UV_FROZEN: "1"
+
+jobs:
+  check:
+    name: make check
+    runs-on: ubuntu-latest
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/go.mod
+          cache-dependency-path: |
+            services/go.sum
+            cmd/go.sum
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - uses: golangci/golangci-lint-action@v6
+        with:
+          version: v2.1
+          install-mode: binary
+          args: --version
+          skip-cache: true
+      - run: make setup
+      - run: make check
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage
+          path: |
+            coverage.xml
+            services/coverage.out
+            cmd/coverage.out
+          if-no-files-found: ignore
+
+  integration:
+    name: integration tests
+    runs-on: ubuntu-latest
+    needs: check
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/go.mod
+          cache-dependency-path: |
+            services/go.sum
+            cmd/go.sum
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: make setup
+      - run: make test-integration
+
+  e2e-smoke:
+    name: e2e smoke (20 min)
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event_name == 'schedule'
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: services/go.mod
+          cache-dependency-path: |
+            services/go.sum
+            cmd/go.sum
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: make setup
+      - run: make up
+      - run: make dev
+      - run: make build-go
+      - run: make e2e QUICK=1
+      - if: always()
+        run: docker compose -f infra/docker-compose.yml --profile infra --profile target --profile agents logs --no-color --tail=300 > compose-logs.txt || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-logs
+          path: |
+            compose-logs.txt
+            bench/results/faults-e2e-*.jsonl
+          if-no-files-found: ignore
+      - if: always()
+        run: make down

@@ -1,0 +1,61 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: api-gateway
+    static_configs:
+      - targets: ["api-gateway:8080"]
+        labels:
+          service: api-gateway
+  - job_name: orders
+    static_configs:
+      - targets: ["orders:8080"]
+        labels:
+          service: orders
+  - job_name: inventory
+    static_configs:
+      - targets: ["inventory:8080"]
+        labels:
+          service: inventory
+  - job_name: payments
+    static_configs:
+      - targets: ["payments:8080"]
+        labels:
+          service: payments
+  - job_name: argus-dashboard
+    static_configs:
+      - targets: ["argus-dashboard:8000"]
+        labels:
+          service: argus-dashboard
+  - job_name: argus-agents
+    static_configs:
+      - targets: ["argus-observer:9100"]
+        labels:
+          service: argus-observer
+      - targets: ["argus-orchestrator:9100"]
+        labels:
+          service: argus-orchestrator
+      - targets: ["argus-diagnoser:9100"]
+        labels:
+          service: argus-diagnoser
+      - targets: ["argus-safety:9100"]
+        labels:
+          service: argus-safety
+      - targets: ["argus-remediator:9100"]
+        labels:
+          service: argus-remediator
+      - targets: ["argus-learner:9100"]
+        labels:
+          service: argus-learner
+  - job_name: toxiproxy
+    static_configs:
+      - targets: ["toxiproxy:8474"]
+        labels:
+          service: toxiproxy
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          service: prometheus

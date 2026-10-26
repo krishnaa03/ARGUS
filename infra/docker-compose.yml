@@ -1,0 +1,426 @@
+name: argus
+
+x-notes:
+  target-restart-policy: >-
+    Target services deliberately use restart "no". A container_kill fault must stay dead until the
+    ARGUS remediator restarts it through the Docker API, otherwise MTTR would measure Docker, not ARGUS.
+  profiles: infra (datastores, bus, observability), target (Go microservices + loadgen), agents (the swarm).
+
+x-agent-env: &agent-env
+  NATS_URL: nats://nats:4222
+  DATABASE_URL: postgresql+asyncpg://argus:argus@postgres:5432/argus
+  PROMETHEUS_URL: http://prometheus:9090
+  LOKI_URL: http://loki:3100
+  DOCKER_HOST: unix:///var/run/docker.sock
+  TOPOLOGY_PATH: /app/infra/topology.yaml
+  GATEWAY_URL: http://api-gateway:8080
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+  LLM_PROVIDER: ${LLM_PROVIDER:-auto}
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+  OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+  OPENAI_MODEL: ${OPENAI_MODEL:-gpt-4o-mini}
+  EMBEDDINGS_PROVIDER: ${EMBEDDINGS_PROVIDER:-fastembed}
+  CHROMA_PATH: /data/chroma
+  ARGUS_MEMORY_ENABLED: ${ARGUS_MEMORY_ENABLED:-true}
+  SAFETY_MAX_ACTIONS_PER_HOUR: ${SAFETY_MAX_ACTIONS_PER_HOUR:-3}
+  SAFETY_COOLDOWN_SEC: ${SAFETY_COOLDOWN_SEC:-900}
+  OBSERVER_INTERVAL_SEC: ${OBSERVER_INTERVAL_SEC:-5}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DASHBOARD_PORT: "8000"
+  METRICS_PORT: "9100"
+  POSTMORTEM_DIR: /app/docs/postmortems
+
+x-agent-base: &agent-base
+  build:
+    context: ..
+    dockerfile: agents/Dockerfile
+  image: argus/agents:local
+  restart: unless-stopped
+  profiles: [agents]
+  networks: [argus]
+  environment: *agent-env
+  volumes:
+    - ../infra/topology.yaml:/app/infra/topology.yaml:ro
+  depends_on:
+    nats:
+      condition: service_healthy
+    postgres:
+      condition: service_healthy
+
+x-service-base: &service-base
+  build:
+    context: ../services
+  restart: "no"
+  profiles: [target]
+  networks: [argus]
+  depends_on:
+    postgres:
+      condition: service_healthy
+    redis:
+      condition: service_healthy
+    toxiproxy:
+      condition: service_healthy
+
+x-service-env: &service-env
+  PORT: "8080"
+  ADMIN_PORT: "9090"
+  ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DOWNSTREAM_TIMEOUT: ${DOWNSTREAM_TIMEOUT:-2s}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: argus-postgres
+    profiles: [infra]
+    networks: [argus]
+    environment:
+      POSTGRES_USER: argus
+      POSTGRES_PASSWORD: argus
+      POSTGRES_DB: argus
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./postgres:/docker-entrypoint-initdb.d:ro
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U argus -d argus"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  redis:
+    image: redis:7-alpine
+    container_name: argus-redis
+    profiles: [infra]
+    networks: [argus]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  nats:
+    image: nats:2.10-alpine
+    container_name: argus-nats
+    profiles: [infra]
+    networks: [argus]
+    command: ["-js", "-m", "8222", "-sd", "/data"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8222/healthz | grep -q ok"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  toxiproxy:
+    image: ghcr.io/shopify/toxiproxy:2.9.0
+    container_name: argus-toxiproxy
+    profiles: [infra]
+    networks: [argus]
+    command: ["-config", "/config/toxiproxy.json", "-host", "0.0.0.0", "-proxy-metrics", "-runtime-metrics"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "8474:8474"
+      - "18081:18081"
+      - "18082:18082"
+      - "18083:18083"
+      - "15432:15432"
+      - "15433:15433"
+      - "16379:16379"
+    volumes:
+      - ./toxiproxy:/config:ro
+    healthcheck:
+      test: ["CMD", "/toxiproxy-cli", "-h", "http://127.0.0.1:8474", "list"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    container_name: argus-prometheus
+    profiles: [infra]
+    networks: [argus]
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=7d
+      - --web.enable-lifecycle
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  loki:
+    image: grafana/loki:3.3.2
+    container_name: argus-loki
+    profiles: [infra]
+    networks: [argus]
+    command: ["-config.file=/etc/loki/loki.yml"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "3100:3100"
+    volumes:
+      - ./loki/loki.yml:/etc/loki/loki.yml:ro
+      - loki-data:/loki
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3100/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  promtail:
+    image: grafana/promtail:3.3.2
+    container_name: argus-promtail
+    profiles: [infra]
+    networks: [argus]
+    command: ["-config.file=/etc/promtail/promtail.yml"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    volumes:
+      - ./promtail/promtail.yml:/etc/promtail/promtail.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - promtail-data:/tmp
+    depends_on:
+      loki:
+        condition: service_healthy
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    container_name: argus-grafana
+    profiles: [infra]
+    networks: [argus]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_SECURITY_ALLOW_EMBEDDING: "true"
+      GF_USERS_DEFAULT_THEME: dark
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana-data:/var/lib/grafana
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+  api-gateway:
+    <<: *service-base
+    build:
+      context: ../services
+      args:
+        SERVICE: api-gateway
+    image: argus/api-gateway:local
+    container_name: argus-api-gateway
+    labels:
+      argus.service: api-gateway
+    environment:
+      <<: *service-env
+      SERVICE_NAME: api-gateway
+      ORDERS_URL: http://toxiproxy:18081
+    ports:
+      - "8080:8080"
+      - "9080:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  orders:
+    <<: *service-base
+    build:
+      context: ../services
+      args:
+        SERVICE: orders
+    image: argus/orders:local
+    container_name: argus-orders
+    labels:
+      argus.service: orders
+    environment:
+      <<: *service-env
+      SERVICE_NAME: orders
+      DATABASE_URL: postgres://shop:shop@toxiproxy:15432/shop?sslmode=disable
+      INVENTORY_URL: http://toxiproxy:18082
+      PAYMENTS_URL: http://toxiproxy:18083
+    ports:
+      - "8081:8080"
+      - "9081:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  inventory:
+    <<: *service-base
+    build:
+      context: ../services
+      args:
+        SERVICE: inventory
+    image: argus/inventory:local
+    container_name: argus-inventory
+    labels:
+      argus.service: inventory
+    environment:
+      <<: *service-env
+      SERVICE_NAME: inventory
+      REDIS_ADDR: toxiproxy:16379
+    ports:
+      - "8082:8080"
+      - "9082:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  payments:
+    <<: *service-base
+    build:
+      context: ../services
+      args:
+        SERVICE: payments
+    image: argus/payments:local
+    container_name: argus-payments
+    labels:
+      argus.service: payments
+    environment:
+      <<: *service-env
+      SERVICE_NAME: payments
+      DATABASE_URL: postgres://shop:shop@toxiproxy:15433/shop?sslmode=disable
+    ports:
+      - "8083:8080"
+      - "9083:9090"
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  loadgen:
+    build:
+      context: ../cmd
+      args:
+        CMD: loadgen
+    image: argus/loadgen:local
+    container_name: argus-loadgen
+    profiles: [target]
+    networks: [argus]
+    restart: unless-stopped
+    command: ["-gateway", "http://api-gateway:8080", "-rps", "20"]
+    environment:
+      ADMIN_TOKEN: ${ADMIN_TOKEN:-change-me-admin-token}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+    depends_on:
+      api-gateway:
+        condition: service_healthy
+
+  observer:
+    <<: *agent-base
+    container_name: argus-observer
+    command: ["argus-observer"]
+    volumes:
+      - ../infra/topology.yaml:/app/infra/topology.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    depends_on:
+      nats:
+        condition: service_healthy
+      postgres:
+        condition: service_healthy
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+
+  orchestrator:
+    <<: *agent-base
+    container_name: argus-orchestrator
+    command: ["argus-orchestrator"]
+
+  diagnoser:
+    <<: *agent-base
+    container_name: argus-diagnoser
+    command: ["argus-diagnoser"]
+    volumes:
+      - ../infra/topology.yaml:/app/infra/topology.yaml:ro
+      - chroma-data:/data/chroma
+
+  safety:
+    <<: *agent-base
+    container_name: argus-safety
+    command: ["argus-safety"]
+
+  remediator:
+    <<: *agent-base
+    container_name: argus-remediator
+    command: ["argus-remediator"]
+    volumes:
+      - ../infra/topology.yaml:/app/infra/topology.yaml:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+
+  learner:
+    <<: *agent-base
+    container_name: argus-learner
+    command: ["argus-learner"]
+    volumes:
+      - ../infra/topology.yaml:/app/infra/topology.yaml:ro
+      - chroma-data:/data/chroma
+      - ../docs/postmortems:/app/docs/postmortems
+
+  dashboard:
+    <<: *agent-base
+    container_name: argus-dashboard
+    command: ["argus-dashboard"]
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test: ["CMD-SHELL", "python -c \"import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=2).status == 200 else 1)\""]
+      interval: 5s
+      timeout: 3s
+      retries: 24
+
+networks:
+  argus:
+    name: argus
+
+volumes:
+  postgres-data:
+  nats-data:
+  prometheus-data:
+  loki-data:
+  promtail-data:
+  grafana-data:
+  chroma-data:
