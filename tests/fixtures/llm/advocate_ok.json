@@ -1,0 +1,1 @@
+{"cause_class": "error_burst", "cause_service": "orders", "explained_signals": ["error_rate", "log_errors", "made_up_signal"], "first_cause_ts": null, "runbook_id": "restart_container", "rationale": "The service itself is returning errors."}

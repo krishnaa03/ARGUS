@@ -1,0 +1,6 @@
+Another analyst already proposed: cause_class "$prior_class" on service "$prior_service". Argue for a DIFFERENT hypothesis: change the cause_service or the cause_class (or both) and defend it with the evidence. Your answer must not repeat the prior cause_class on the prior cause_service.
+
+Incident service: "$service".
+
+Evidence:
+$evidence_json

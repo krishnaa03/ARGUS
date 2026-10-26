@@ -1,0 +1,4 @@
+Produce the single most likely root-cause hypothesis for the incident on service "$service".
+
+Evidence:
+$evidence_json

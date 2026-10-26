@@ -1,0 +1,40 @@
+{
+  "anomalies": [],
+  "callers": [
+    "orders"
+  ],
+  "dependencies": [
+    "postgres"
+  ],
+  "error_logs": [],
+  "first_anomaly_ts": {},
+  "health": {
+    "orders": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "orders"
+    },
+    "payments": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "payments"
+    }
+  },
+  "incident_id": "a575c111-3657-5cb7-90e8-4ee65ee58abf",
+  "memory_hits": [],
+  "metrics": [],
+  "neighbourhood_anomalies": [],
+  "observed_signals": [],
+  "proxies": {
+    "postgres": "payments_postgres"
+  },
+  "runbook_ids": [
+    "restart_container",
+    "clear_fault",
+    "reset_proxy",
+    "scale_noop"
+  ],
+  "service": "payments",
+  "window_end": "2026-10-27T10:00:20Z",
+  "window_start": "2026-10-27T09:55:00Z"
+}

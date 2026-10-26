@@ -1,0 +1,409 @@
+{
+  "anomalies": [
+    {
+      "baseline": 0.05,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "7c1d0d6a-8776-5877-a0eb-25f84936e15b",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "latency_p95",
+      "value": 1.4,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.01,
+      "dependency": "inventory",
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "fa57923f-459f-5b97-a009-7e7e048aa8dd",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "dependency_latency",
+      "value": 0.9,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.1,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:10Z",
+      "first_breach_at": "2026-10-27T10:00:05Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 2.0,
+      "zscore": 4.2
+    }
+  ],
+  "callers": [
+    "api-gateway"
+  ],
+  "dependencies": [
+    "inventory",
+    "payments",
+    "postgres"
+  ],
+  "error_logs": [],
+  "first_anomaly_ts": {
+    "api-gateway": "2026-10-27T10:00:06Z",
+    "orders": "2026-10-27T10:00:00Z"
+  },
+  "health": {
+    "api-gateway": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "api-gateway"
+    },
+    "inventory": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "inventory"
+    },
+    "orders": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "orders"
+    },
+    "payments": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "payments"
+    }
+  },
+  "incident_id": "a575c111-3657-5cb7-90e8-4ee65ee58abf",
+  "memory_hits": [],
+  "metrics": [
+    {
+      "dependency": null,
+      "name": "latency_p95",
+      "points": [
+        [
+          1793094900.0,
+          0.05
+        ],
+        [
+          1793094915.0,
+          0.05
+        ],
+        [
+          1793094930.0,
+          0.05
+        ],
+        [
+          1793094945.0,
+          0.05
+        ],
+        [
+          1793094960.0,
+          0.05
+        ],
+        [
+          1793094975.0,
+          0.05
+        ],
+        [
+          1793094990.0,
+          0.05
+        ],
+        [
+          1793095005.0,
+          0.05
+        ],
+        [
+          1793095020.0,
+          0.05
+        ],
+        [
+          1793095035.0,
+          0.05
+        ],
+        [
+          1793095050.0,
+          1.4
+        ],
+        [
+          1793095065.0,
+          1.4
+        ],
+        [
+          1793095080.0,
+          1.4
+        ],
+        [
+          1793095095.0,
+          1.4
+        ],
+        [
+          1793095110.0,
+          1.4
+        ],
+        [
+          1793095125.0,
+          1.4
+        ],
+        [
+          1793095140.0,
+          1.4
+        ],
+        [
+          1793095155.0,
+          1.4
+        ],
+        [
+          1793095170.0,
+          1.4
+        ],
+        [
+          1793095185.0,
+          1.4
+        ]
+      ],
+      "service": "orders"
+    },
+    {
+      "dependency": "inventory",
+      "name": "dependency_latency",
+      "points": [
+        [
+          1793094900.0,
+          0.01
+        ],
+        [
+          1793094915.0,
+          0.01
+        ],
+        [
+          1793094930.0,
+          0.01
+        ],
+        [
+          1793094945.0,
+          0.01
+        ],
+        [
+          1793094960.0,
+          0.01
+        ],
+        [
+          1793094975.0,
+          0.01
+        ],
+        [
+          1793094990.0,
+          0.01
+        ],
+        [
+          1793095005.0,
+          0.01
+        ],
+        [
+          1793095020.0,
+          0.01
+        ],
+        [
+          1793095035.0,
+          0.01
+        ],
+        [
+          1793095050.0,
+          0.9
+        ],
+        [
+          1793095065.0,
+          0.9
+        ],
+        [
+          1793095080.0,
+          0.9
+        ],
+        [
+          1793095095.0,
+          0.9
+        ],
+        [
+          1793095110.0,
+          0.9
+        ],
+        [
+          1793095125.0,
+          0.9
+        ],
+        [
+          1793095140.0,
+          0.9
+        ],
+        [
+          1793095155.0,
+          0.9
+        ],
+        [
+          1793095170.0,
+          0.9
+        ],
+        [
+          1793095185.0,
+          0.9
+        ]
+      ],
+      "service": "orders"
+    },
+    {
+      "dependency": null,
+      "name": "latency_p95",
+      "points": [
+        [
+          1793094900.0,
+          0.004
+        ],
+        [
+          1793094915.0,
+          0.004
+        ],
+        [
+          1793094930.0,
+          0.004
+        ],
+        [
+          1793094945.0,
+          0.004
+        ],
+        [
+          1793094960.0,
+          0.004
+        ],
+        [
+          1793094975.0,
+          0.004
+        ],
+        [
+          1793094990.0,
+          0.004
+        ],
+        [
+          1793095005.0,
+          0.004
+        ],
+        [
+          1793095020.0,
+          0.004
+        ],
+        [
+          1793095035.0,
+          0.004
+        ],
+        [
+          1793095050.0,
+          0.004
+        ],
+        [
+          1793095065.0,
+          0.004
+        ],
+        [
+          1793095080.0,
+          0.004
+        ],
+        [
+          1793095095.0,
+          0.004
+        ],
+        [
+          1793095110.0,
+          0.004
+        ],
+        [
+          1793095125.0,
+          0.004
+        ],
+        [
+          1793095140.0,
+          0.004
+        ],
+        [
+          1793095155.0,
+          0.004
+        ],
+        [
+          1793095170.0,
+          0.004
+        ],
+        [
+          1793095185.0,
+          0.004
+        ]
+      ],
+      "service": "inventory"
+    }
+  ],
+  "neighbourhood_anomalies": [
+    {
+      "baseline": 0.05,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "7c1d0d6a-8776-5877-a0eb-25f84936e15b",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "latency_p95",
+      "value": 1.4,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.01,
+      "dependency": "inventory",
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "fa57923f-459f-5b97-a009-7e7e048aa8dd",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "dependency_latency",
+      "value": 0.9,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.1,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:10Z",
+      "first_breach_at": "2026-10-27T10:00:05Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 2.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.08,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:11Z",
+      "first_breach_at": "2026-10-27T10:00:06Z",
+      "id": "ed546f45-70e7-5095-8800-0e14d77cd152",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "latency_p95",
+      "value": 1.5,
+      "zscore": 4.2
+    }
+  ],
+  "observed_signals": [
+    "dependency_latency:inventory",
+    "latency_p95",
+    "synthetic"
+  ],
+  "proxies": {
+    "inventory": "orders_inventory",
+    "payments": "orders_payments",
+    "postgres": "orders_postgres"
+  },
+  "runbook_ids": [
+    "restart_container",
+    "clear_fault",
+    "reset_proxy",
+    "scale_noop"
+  ],
+  "service": "orders",
+  "window_end": "2026-10-27T10:00:20Z",
+  "window_start": "2026-10-27T09:55:00Z"
+}

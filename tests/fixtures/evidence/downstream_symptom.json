@@ -1,0 +1,118 @@
+{
+  "anomalies": [
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:11Z",
+      "first_breach_at": "2026-10-27T10:00:06Z",
+      "id": "68541b05-7f1c-5b78-9297-3f104779c8d1",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "error_rate",
+      "value": 0.9,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": "orders",
+      "detected_at": "2026-10-27T10:00:11Z",
+      "first_breach_at": "2026-10-27T10:00:06Z",
+      "id": "6286ae66-8671-5e95-a8eb-f308401968bb",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "dependency_errors",
+      "value": 20.0,
+      "zscore": 4.2
+    }
+  ],
+  "callers": [],
+  "dependencies": [
+    "orders"
+  ],
+  "error_logs": [],
+  "first_anomaly_ts": {
+    "api-gateway": "2026-10-27T10:00:06Z",
+    "orders": "2026-10-27T10:00:00Z"
+  },
+  "health": {
+    "api-gateway": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "api-gateway"
+    },
+    "orders": {
+      "container_state": "exited",
+      "healthy": false,
+      "service": "orders"
+    }
+  },
+  "incident_id": "a575c111-3657-5cb7-90e8-4ee65ee58abf",
+  "memory_hits": [],
+  "metrics": [],
+  "neighbourhood_anomalies": [
+    {
+      "baseline": 1.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "19d0355a-8f1b-55ea-aabe-6613a973e38e",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "health",
+      "value": 0.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "dcbaff7f-9a8b-591c-9ef3-eadb2b791dfa",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "container_down",
+      "value": 1.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:11Z",
+      "first_breach_at": "2026-10-27T10:00:06Z",
+      "id": "68541b05-7f1c-5b78-9297-3f104779c8d1",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "error_rate",
+      "value": 0.9,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": "orders",
+      "detected_at": "2026-10-27T10:00:11Z",
+      "first_breach_at": "2026-10-27T10:00:06Z",
+      "id": "6286ae66-8671-5e95-a8eb-f308401968bb",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "dependency_errors",
+      "value": 20.0,
+      "zscore": 4.2
+    }
+  ],
+  "observed_signals": [
+    "dependency_errors:orders",
+    "error_rate"
+  ],
+  "proxies": {
+    "orders": "gateway_orders"
+  },
+  "runbook_ids": [
+    "restart_container",
+    "clear_fault",
+    "reset_proxy",
+    "scale_noop"
+  ],
+  "service": "api-gateway",
+  "window_end": "2026-10-27T10:00:20Z",
+  "window_start": "2026-10-27T09:55:00Z"
+}

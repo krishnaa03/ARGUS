@@ -1,0 +1,78 @@
+# Postmortem: {{ closed.service }} — {{ closed.cause_class or "undiagnosed" }} ({{ closed.outcome }})
+
+- Incident: `{{ closed.incident_id }}`
+- Service: {{ closed.service }} (root: {{ closed.root_service }})
+- Severity: {{ closed.severity or "unassigned" }}
+- Opened: {{ closed.opened_at.isoformat() }}
+- Closed: {{ closed.closed_at.isoformat() }}
+- Total duration: {{ "%.1f"|format(total_seconds) }} s
+- Diagnosis mode: {{ closed.mode or "none" }}{% if closed.fast_path %} (memory fast path){% endif %}
+- Runbook: {{ closed.runbook_id or "none" }}
+
+## Timeline
+
+| At | From | To | By | Note |
+| --- | --- | --- | --- | --- |
+{% for e in events -%}
+| {{ e.at.isoformat() }} | {{ e.from_state or "—" }} | {{ e.to_state }} | {{ e.by_agent }} | {{ e.payload.get("reason", "") }} |
+{% endfor %}
+
+## Signals
+
+{% if anomalies -%}
+| Service | Signal | Value | Baseline | z | First breach |
+| --- | --- | --- | --- | --- | --- |
+{% for a in anomalies -%}
+| {{ a.service }} | {{ a.signal }}{% if a.dependency %}:{{ a.dependency }}{% endif %} | {{ "%.4g"|format(a.value) }} | {{ "%.4g"|format(a.baseline) }} | {{ "%.2f"|format(a.zscore) }} | {{ a.first_breach_at.isoformat() }} |
+{% endfor %}
+{%- else -%}
+No anomalies were recorded against this incident.
+{%- endif %}
+
+## Hypotheses and scores
+
+{% if diagnoses -%}
+{% for d in diagnoses -%}
+Mode: {{ d.mode }}, confidence {{ "%.2f"|format(d.confidence) }}, winner H{{ d.winner + 1 }}{% if d.false_positive %}, judged a false positive{% endif %}.
+
+| # | Role | Cause | Service | Coverage | Temporal | Graph | Total |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+{% for h in d.hypotheses -%}
+{% set s = d.scores[loop.index0] -%}
+| H{{ loop.index }} | {{ h.role }} | {{ h.cause_class }} | {{ h.cause_service }} | {{ "%.1f"|format(s.evidence_coverage) }} | {{ "%.0f"|format(s.temporal_order) }} | {{ "%.0f"|format(s.graph_plausibility) }} | {{ "%.1f"|format(s.total) }} |
+{% endfor %}
+{% for h in d.hypotheses -%}
+- H{{ loop.index }}: {{ h.rationale }}
+{% endfor %}
+{% endfor %}
+{%- else -%}
+No diagnosis was produced before the incident closed.
+{%- endif %}
+
+## Action
+
+{% if executions -%}
+| Runbook | Target | Status | Started | Finished |
+| --- | --- | --- | --- | --- |
+{% for x in executions -%}
+| {{ x.runbook_id }} | {{ x.target }} | {{ x.status }} | {{ x.started_at.isoformat() }} | {{ x.finished_at.isoformat() if x.finished_at else "—" }} |
+{% endfor %}
+{%- else -%}
+No remediation was executed.
+{%- endif %}
+
+## Outcome
+
+{{ closed.outcome }}
+
+## Duration per state
+
+| State | Seconds |
+| --- | --- |
+{% for state, seconds in closed.durations_sec.items() -%}
+| {{ state }} | {{ "%.1f"|format(seconds) }} |
+{% endfor %}
+
+## Summary
+
+{{ summary }}

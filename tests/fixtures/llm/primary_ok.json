@@ -1,0 +1,1 @@
+{"cause_class": "dependency_outage", "cause_service": "orders", "explained_signals": ["dependency_errors:postgres", "error_rate", "log_errors", "synthetic"], "first_cause_ts": "2026-10-27T10:00:00+00:00", "runbook_id": "reset_proxy", "rationale": "Calls from orders to postgres time out and the error rate follows."}

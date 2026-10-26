@@ -1,0 +1,309 @@
+{
+  "anomalies": [
+    {
+      "baseline": 0.05,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "c53f8ed5-85ba-5376-980b-a1e32b8dc053",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "cpu_rate",
+      "value": 1.6,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.04,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:08Z",
+      "first_breach_at": "2026-10-27T10:00:03Z",
+      "id": "7c1d0d6a-8776-5877-a0eb-25f84936e15b",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "latency_p95",
+      "value": 1.2,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.1,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:09Z",
+      "first_breach_at": "2026-10-27T10:00:04Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 2.5,
+      "zscore": 4.2
+    }
+  ],
+  "callers": [
+    "api-gateway"
+  ],
+  "dependencies": [
+    "inventory",
+    "payments",
+    "postgres"
+  ],
+  "error_logs": [],
+  "first_anomaly_ts": {
+    "orders": "2026-10-27T10:00:00Z"
+  },
+  "health": {
+    "api-gateway": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "api-gateway"
+    },
+    "inventory": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "inventory"
+    },
+    "orders": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "orders"
+    },
+    "payments": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "payments"
+    }
+  },
+  "incident_id": "a575c111-3657-5cb7-90e8-4ee65ee58abf",
+  "memory_hits": [],
+  "metrics": [
+    {
+      "dependency": null,
+      "name": "cpu_rate",
+      "points": [
+        [
+          1793094900.0,
+          0.05
+        ],
+        [
+          1793094915.0,
+          0.05
+        ],
+        [
+          1793094930.0,
+          0.05
+        ],
+        [
+          1793094945.0,
+          0.05
+        ],
+        [
+          1793094960.0,
+          0.05
+        ],
+        [
+          1793094975.0,
+          0.05
+        ],
+        [
+          1793094990.0,
+          0.05
+        ],
+        [
+          1793095005.0,
+          0.05
+        ],
+        [
+          1793095020.0,
+          0.05
+        ],
+        [
+          1793095035.0,
+          0.05
+        ],
+        [
+          1793095050.0,
+          1.6
+        ],
+        [
+          1793095065.0,
+          1.6
+        ],
+        [
+          1793095080.0,
+          1.6
+        ],
+        [
+          1793095095.0,
+          1.6
+        ],
+        [
+          1793095110.0,
+          1.6
+        ],
+        [
+          1793095125.0,
+          1.6
+        ],
+        [
+          1793095140.0,
+          1.6
+        ],
+        [
+          1793095155.0,
+          1.6
+        ],
+        [
+          1793095170.0,
+          1.6
+        ],
+        [
+          1793095185.0,
+          1.6
+        ]
+      ],
+      "service": "orders"
+    },
+    {
+      "dependency": null,
+      "name": "latency_p95",
+      "points": [
+        [
+          1793094900.0,
+          0.04
+        ],
+        [
+          1793094915.0,
+          0.04
+        ],
+        [
+          1793094930.0,
+          0.04
+        ],
+        [
+          1793094945.0,
+          0.04
+        ],
+        [
+          1793094960.0,
+          0.04
+        ],
+        [
+          1793094975.0,
+          0.04
+        ],
+        [
+          1793094990.0,
+          0.04
+        ],
+        [
+          1793095005.0,
+          0.04
+        ],
+        [
+          1793095020.0,
+          0.04
+        ],
+        [
+          1793095035.0,
+          0.04
+        ],
+        [
+          1793095050.0,
+          1.2
+        ],
+        [
+          1793095065.0,
+          1.2
+        ],
+        [
+          1793095080.0,
+          1.2
+        ],
+        [
+          1793095095.0,
+          1.2
+        ],
+        [
+          1793095110.0,
+          1.2
+        ],
+        [
+          1793095125.0,
+          1.2
+        ],
+        [
+          1793095140.0,
+          1.2
+        ],
+        [
+          1793095155.0,
+          1.2
+        ],
+        [
+          1793095170.0,
+          1.2
+        ],
+        [
+          1793095185.0,
+          1.2
+        ]
+      ],
+      "service": "orders"
+    }
+  ],
+  "neighbourhood_anomalies": [
+    {
+      "baseline": 0.05,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "c53f8ed5-85ba-5376-980b-a1e32b8dc053",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "cpu_rate",
+      "value": 1.6,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.04,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:08Z",
+      "first_breach_at": "2026-10-27T10:00:03Z",
+      "id": "7c1d0d6a-8776-5877-a0eb-25f84936e15b",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "latency_p95",
+      "value": 1.2,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.1,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:09Z",
+      "first_breach_at": "2026-10-27T10:00:04Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 2.5,
+      "zscore": 4.2
+    }
+  ],
+  "observed_signals": [
+    "cpu_rate",
+    "latency_p95",
+    "synthetic"
+  ],
+  "proxies": {
+    "inventory": "orders_inventory",
+    "payments": "orders_payments",
+    "postgres": "orders_postgres"
+  },
+  "runbook_ids": [
+    "restart_container",
+    "clear_fault",
+    "reset_proxy",
+    "scale_noop"
+  ],
+  "service": "orders",
+  "window_end": "2026-10-27T10:00:20Z",
+  "window_start": "2026-10-27T09:55:00Z"
+}

@@ -1,0 +1,176 @@
+{
+  "anomalies": [
+    {
+      "baseline": 0.0,
+      "dependency": "postgres",
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "9e67203b-cadf-50f5-bdd1-45304194e2a9",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "dependency_errors",
+      "value": 18.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:07Z",
+      "first_breach_at": "2026-10-27T10:00:02Z",
+      "id": "18dda245-e384-5202-a284-b69a8e6ed864",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "error_rate",
+      "value": 0.95,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 1.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:08Z",
+      "first_breach_at": "2026-10-27T10:00:03Z",
+      "id": "9a807422-d9fb-5445-82bd-57979feba418",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "log_errors",
+      "value": 300.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 1.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:09Z",
+      "first_breach_at": "2026-10-27T10:00:04Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 0.0,
+      "zscore": 4.2
+    }
+  ],
+  "callers": [
+    "api-gateway"
+  ],
+  "dependencies": [
+    "inventory",
+    "payments",
+    "postgres"
+  ],
+  "error_logs": [
+    "{\"level\":\"error\",\"msg\":\"pq: timeout acquiring connection\"}",
+    "{\"level\":\"error\",\"msg\":\"pq: timeout acquiring connection\"}",
+    "{\"level\":\"error\",\"msg\":\"pq: timeout acquiring connection\"}"
+  ],
+  "first_anomaly_ts": {
+    "api-gateway": "2026-10-27T10:00:07Z",
+    "orders": "2026-10-27T10:00:00Z"
+  },
+  "health": {
+    "api-gateway": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "api-gateway"
+    },
+    "inventory": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "inventory"
+    },
+    "orders": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "orders"
+    },
+    "payments": {
+      "container_state": "running",
+      "healthy": true,
+      "service": "payments"
+    }
+  },
+  "incident_id": "a575c111-3657-5cb7-90e8-4ee65ee58abf",
+  "memory_hits": [],
+  "metrics": [],
+  "neighbourhood_anomalies": [
+    {
+      "baseline": 0.0,
+      "dependency": "postgres",
+      "detected_at": "2026-10-27T10:00:05Z",
+      "first_breach_at": "2026-10-27T10:00:00Z",
+      "id": "9e67203b-cadf-50f5-bdd1-45304194e2a9",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "dependency_errors",
+      "value": 18.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:07Z",
+      "first_breach_at": "2026-10-27T10:00:02Z",
+      "id": "18dda245-e384-5202-a284-b69a8e6ed864",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "error_rate",
+      "value": 0.95,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 1.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:08Z",
+      "first_breach_at": "2026-10-27T10:00:03Z",
+      "id": "9a807422-d9fb-5445-82bd-57979feba418",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "log_errors",
+      "value": 300.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 1.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:09Z",
+      "first_breach_at": "2026-10-27T10:00:04Z",
+      "id": "b1343250-a5da-5e47-90e9-af9c4bcf23e1",
+      "monotonic": false,
+      "service": "orders",
+      "signal": "synthetic",
+      "value": 0.0,
+      "zscore": 4.2
+    },
+    {
+      "baseline": 0.0,
+      "dependency": null,
+      "detected_at": "2026-10-27T10:00:12Z",
+      "first_breach_at": "2026-10-27T10:00:07Z",
+      "id": "68541b05-7f1c-5b78-9297-3f104779c8d1",
+      "monotonic": false,
+      "service": "api-gateway",
+      "signal": "error_rate",
+      "value": 0.9,
+      "zscore": 4.2
+    }
+  ],
+  "observed_signals": [
+    "dependency_errors:postgres",
+    "error_rate",
+    "log_errors",
+    "synthetic"
+  ],
+  "proxies": {
+    "inventory": "orders_inventory",
+    "payments": "orders_payments",
+    "postgres": "orders_postgres"
+  },
+  "runbook_ids": [
+    "restart_container",
+    "clear_fault",
+    "reset_proxy",
+    "scale_noop"
+  ],
+  "service": "orders",
+  "window_end": "2026-10-27T10:00:20Z",
+  "window_start": "2026-10-27T09:55:00Z"
+}

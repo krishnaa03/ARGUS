@@ -1,0 +1,4 @@
+Play devil's advocate for the incident on service "$service". Either argue that this is a false positive (cause_class "none", runbook "scale_noop", explained_signals empty) or that the symptoms on "$service" are only a downstream effect of a fault in one of its dependencies ($dependencies). Choose whichever the evidence supports better.
+
+Evidence:
+$evidence_json

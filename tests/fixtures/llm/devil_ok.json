@@ -1,0 +1,1 @@
+{"cause_class": "none", "cause_service": "orders", "explained_signals": [], "first_cause_ts": null, "runbook_id": "scale_noop", "rationale": "The signals are within normal variance."}
