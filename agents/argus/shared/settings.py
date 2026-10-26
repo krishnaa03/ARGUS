@@ -50,6 +50,7 @@ class Settings(BaseSettings):
     verify_probe_interval_sec: float = Field(default=5.0, gt=0)
 
     log_level: str = "info"
+    dashboard_host: str = "0.0.0.0"
     dashboard_port: int = Field(default=8000, ge=1, le=65535)
     metrics_port: int = Field(default=0, ge=0, le=65535)
     postmortem_dir: Path = Path("docs/postmortems")

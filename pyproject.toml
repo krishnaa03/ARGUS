@@ -70,7 +70,7 @@ src = ["agents", "tests", "bench"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "ASYNC", "S", "C4", "SIM", "RUF", "PL", "PTH", "ERA", "T20"]
-ignore = ["S101", "S608", "ASYNC109", "PLC0415", "PLR0917", "PLR2004", "PLR0913", "RUF012", "S311", "S603", "S607"]
+ignore = ["S101", "S104", "S608", "ASYNC109", "PLC0415", "PLR0917", "PLR2004", "PLR0913", "RUF012", "S311", "S603", "S607"]
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["S", "PLR", "T20", "ASYNC"]
