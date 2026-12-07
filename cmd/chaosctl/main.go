@@ -12,11 +12,11 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/chaos"
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/dockerapi"
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/jsonl"
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/topology"
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/toxiproxy"
+	"github.com/krishnaa03/ARGUS/cmd/internal/chaos"
+	"github.com/krishnaa03/ARGUS/cmd/internal/dockerapi"
+	"github.com/krishnaa03/ARGUS/cmd/internal/jsonl"
+	"github.com/krishnaa03/ARGUS/cmd/internal/topology"
+	"github.com/krishnaa03/ARGUS/cmd/internal/toxiproxy"
 )
 
 const usage = `chaosctl inject <class> --target <svc> [--duration 45s] [--topology path] [--out file.jsonl] [--run id] [--no-wait]

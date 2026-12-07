@@ -1,4 +1,4 @@
-module github.com/KrishnaSaraf03/ARGUS/services
+module github.com/krishnaa03/ARGUS/services
 
 go 1.23.0
 

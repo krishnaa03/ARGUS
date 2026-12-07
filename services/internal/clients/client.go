@@ -10,8 +10,8 @@ import (
 	"net/http"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/httpserver"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/httpserver"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
 )
 
 var ErrUnavailable = errors.New("downstream unavailable")

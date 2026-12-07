@@ -1,4 +1,4 @@
-module github.com/KrishnaSaraf03/ARGUS/cmd
+module github.com/krishnaa03/ARGUS/cmd
 
 go 1.23.0
 

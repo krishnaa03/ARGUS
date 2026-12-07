@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/clients"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/clients"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
 )
 
 func upstream(t *testing.T, handler http.HandlerFunc) *Gateway {

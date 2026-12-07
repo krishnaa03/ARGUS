@@ -9,7 +9,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/load"
+	"github.com/krishnaa03/ARGUS/cmd/internal/load"
 )
 
 func main() {

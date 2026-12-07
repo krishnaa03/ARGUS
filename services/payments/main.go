@@ -6,13 +6,13 @@ import (
 	"os"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/admin"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/config"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/faults"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/httpserver"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/pgstore"
-	"github.com/KrishnaSaraf03/ARGUS/services/payments/internal/payments"
+	"github.com/krishnaa03/ARGUS/services/internal/admin"
+	"github.com/krishnaa03/ARGUS/services/internal/config"
+	"github.com/krishnaa03/ARGUS/services/internal/faults"
+	"github.com/krishnaa03/ARGUS/services/internal/httpserver"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/pgstore"
+	"github.com/krishnaa03/ARGUS/services/payments/internal/payments"
 )
 
 func main() {

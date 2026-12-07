@@ -10,8 +10,8 @@ import (
 
 	"github.com/google/uuid"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/clients"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/problem"
+	"github.com/krishnaa03/ARGUS/services/internal/clients"
+	"github.com/krishnaa03/ARGUS/services/internal/problem"
 )
 
 type Service struct {

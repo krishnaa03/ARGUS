@@ -8,12 +8,12 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/admin"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/config"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/faults"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/httpserver"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
-	"github.com/KrishnaSaraf03/ARGUS/services/inventory/internal/inventory"
+	"github.com/krishnaa03/ARGUS/services/internal/admin"
+	"github.com/krishnaa03/ARGUS/services/internal/config"
+	"github.com/krishnaa03/ARGUS/services/internal/faults"
+	"github.com/krishnaa03/ARGUS/services/internal/httpserver"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/inventory/internal/inventory"
 )
 
 func main() {

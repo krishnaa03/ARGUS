@@ -9,8 +9,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/faults"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/problem"
+	"github.com/krishnaa03/ARGUS/services/internal/faults"
+	"github.com/krishnaa03/ARGUS/services/internal/problem"
 )
 
 type Engine interface {

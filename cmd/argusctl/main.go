@@ -13,7 +13,7 @@ import (
 	"text/tabwriter"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/cmd/internal/argusapi"
+	"github.com/krishnaa03/ARGUS/cmd/internal/argusapi"
 )
 
 const usage = `argusctl incidents [--pending] [--limit 50] [--state closed]

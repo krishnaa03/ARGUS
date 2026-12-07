@@ -18,8 +18,8 @@ import (
 	"github.com/go-chi/chi/v5/middleware"
 	"github.com/google/uuid"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/problem"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/problem"
 )
 
 type ctxKey int

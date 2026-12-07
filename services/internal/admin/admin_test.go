@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/faults"
+	"github.com/krishnaa03/ARGUS/services/internal/faults"
 )
 
 func newServer(t *testing.T) *httptest.Server {

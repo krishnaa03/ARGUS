@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
 )
 
 func newTestServer(ready ReadyFunc, business func(http.Handler) http.Handler) *Server {

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/KrishnaSaraf03/ARGUS/services/internal/metrics"
+	"github.com/krishnaa03/ARGUS/services/internal/metrics"
 )
 
 func TestClientPropagatesRequestIDAndDecodes(t *testing.T) {
