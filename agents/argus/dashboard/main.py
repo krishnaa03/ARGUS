@@ -23,7 +23,7 @@ async def _serve() -> None:
         await bus.connect()
         topology = Topology.load(settings.topology_path)
         hub = Hub()
-        attach_bus(bus, hub)
+        attach_bus(bus, hub, db)
         bus.start_heartbeat()
         app = create_app(db, bus, topology, settings, hub=hub)
         config = uvicorn.Config(

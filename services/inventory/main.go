@@ -17,6 +17,9 @@ import (
 )
 
 func main() {
+	if httpserver.HealthcheckRequested(os.Args[1:]) {
+		os.Exit(httpserver.Healthcheck(os.Getenv("PORT")))
+	}
 	if err := run(); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)

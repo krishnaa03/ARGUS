@@ -17,3 +17,4 @@ docs/postmortems/*.md
 !docs/postmortems/.gitkeep
 bench/results/*.checkpoint.json
 .DS_Store
+infra/certs/*.crt

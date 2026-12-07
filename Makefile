@@ -2,7 +2,7 @@ SHELL := /bin/bash
 export PATH := /opt/homebrew/bin:$(PATH)
 UV ?= uv
 GO ?= go
-COMPOSE ?= docker compose -f infra/docker-compose.yml
+COMPOSE ?= docker compose -f infra/docker-compose.yml $(if $(wildcard .env),--env-file .env,)
 GO_MODULES := services cmd
 RUN_ID ?= $(shell date -u +%Y%m%dT%H%M%SZ)
 
@@ -15,7 +15,7 @@ setup:
 	cd cmd && $(GO) mod download
 
 dev: up
-	$(COMPOSE) --profile agents up --build -d
+	$(COMPOSE) --profile infra --profile target --profile agents up --build -d --wait
 	@echo "dashboard: http://localhost:8000  grafana: http://localhost:3000  prometheus: http://localhost:9090"
 
 up:

@@ -35,6 +35,8 @@ x-agent-base: &agent-base
   build:
     context: ..
     dockerfile: agents/Dockerfile
+    additional_contexts:
+      certs: ./certs
   image: argus/agents:local
   restart: unless-stopped
   profiles: [agents]
@@ -242,6 +244,9 @@ services:
       context: ../services
       args:
         SERVICE: api-gateway
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+      additional_contexts:
+        certs: ./certs
     image: argus/api-gateway:local
     container_name: argus-api-gateway
     labels:
@@ -254,7 +259,7 @@ services:
       - "8080:8080"
       - "9080:9090"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "/app/service", "-healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -265,6 +270,9 @@ services:
       context: ../services
       args:
         SERVICE: orders
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+      additional_contexts:
+        certs: ./certs
     image: argus/orders:local
     container_name: argus-orders
     labels:
@@ -279,7 +287,7 @@ services:
       - "8081:8080"
       - "9081:9090"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "/app/service", "-healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -290,6 +298,9 @@ services:
       context: ../services
       args:
         SERVICE: inventory
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+      additional_contexts:
+        certs: ./certs
     image: argus/inventory:local
     container_name: argus-inventory
     labels:
@@ -302,7 +313,7 @@ services:
       - "8082:8080"
       - "9082:9090"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "/app/service", "-healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -313,6 +324,9 @@ services:
       context: ../services
       args:
         SERVICE: payments
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+      additional_contexts:
+        certs: ./certs
     image: argus/payments:local
     container_name: argus-payments
     labels:
@@ -325,7 +339,7 @@ services:
       - "8083:8080"
       - "9083:9090"
     healthcheck:
-      test: ["CMD", "wget", "-q", "-O", "-", "http://127.0.0.1:8080/healthz"]
+      test: ["CMD", "/app/service", "-healthcheck"]
       interval: 5s
       timeout: 3s
       retries: 12
@@ -335,6 +349,9 @@ services:
       context: ../cmd
       args:
         CMD: loadgen
+        GOPROXY: ${GOPROXY:-https://proxy.golang.org,direct}
+      additional_contexts:
+        certs: ./certs
     image: argus/loadgen:local
     container_name: argus-loadgen
     profiles: [target]
@@ -376,7 +393,7 @@ services:
     command: ["argus-diagnoser"]
     volumes:
       - ../infra/topology.yaml:/app/infra/topology.yaml:ro
-      - chroma-data:/data/chroma
+      - chroma-data:/data
 
   safety:
     <<: *agent-base
@@ -397,7 +414,7 @@ services:
     command: ["argus-learner"]
     volumes:
       - ../infra/topology.yaml:/app/infra/topology.yaml:ro
-      - chroma-data:/data/chroma
+      - chroma-data:/data
       - ../docs/postmortems:/app/docs/postmortems
 
   dashboard:

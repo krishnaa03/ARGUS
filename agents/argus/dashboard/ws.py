@@ -4,8 +4,9 @@ from typing import Any
 from fastapi import WebSocket, WebSocketDisconnect
 
 from argus.shared.bus import Bus, Subjects
+from argus.shared.db import Db
 from argus.shared.logging import get_logger
-from argus.shared.models import IncidentClosed, Transition
+from argus.shared.models import Heartbeat, IncidentClosed, Transition
 
 log = get_logger(__name__)
 SEND_TIMEOUT_SEC = 1.0
@@ -58,7 +59,7 @@ class Hub:
             await self.disconnect(socket)
 
 
-def attach_bus(bus: Bus, hub: Hub) -> None:
+def attach_bus(bus: Bus, hub: Hub, db: Db | None = None) -> None:
     async def on_transition(msg: Transition) -> None:
         await hub.broadcast({"type": "transition", "data": msg.model_dump(mode="json")})
 
@@ -67,3 +68,10 @@ def attach_bus(bus: Bus, hub: Hub) -> None:
 
     bus.subscribe(Subjects.INCIDENT_TRANSITION, Transition, on_transition, name="transition")
     bus.subscribe(Subjects.INCIDENT_CLOSED, IncidentClosed, on_closed, name="closed")
+    if db is None:
+        return
+
+    async def on_heartbeat(msg: Heartbeat) -> None:
+        await db.upsert_heartbeat(msg.agent, msg.healthy, msg.at)
+
+    bus.subscribe(Subjects.AGENT_HEARTBEAT, Heartbeat, on_heartbeat, name="heartbeat")

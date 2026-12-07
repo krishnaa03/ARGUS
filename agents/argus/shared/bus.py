@@ -164,7 +164,7 @@ class Bus:
         while not self._closing.is_set():
             try:
                 msgs = await sub.fetch(batch=16, timeout=1)
-            except nats.errors.TimeoutError:
+            except (TimeoutError, nats.errors.TimeoutError):
                 continue
             except Exception:
                 if self._closing.is_set():

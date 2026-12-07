@@ -221,3 +221,27 @@ func (s *Server) Run(ctx context.Context, cfg RunConfig) error {
 	}
 	return runErr
 }
+
+func Healthcheck(port string) int {
+	if port == "" {
+		port = "8080"
+	}
+	client := &http.Client{Timeout: 3 * time.Second}
+	req, err := http.NewRequestWithContext(context.Background(), http.MethodGet, "http://127.0.0.1:"+port+"/healthz", nil)
+	if err != nil {
+		return 1
+	}
+	resp, err := client.Do(req)
+	if err != nil {
+		return 1
+	}
+	defer func() { _ = resp.Body.Close() }()
+	if resp.StatusCode != http.StatusOK {
+		return 1
+	}
+	return 0
+}
+
+func HealthcheckRequested(args []string) bool {
+	return len(args) > 0 && args[0] == "-healthcheck"
+}

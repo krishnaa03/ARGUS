@@ -24,6 +24,8 @@ def _add_agent(agent: str) -> Any:
 
 def configure_logging(agent: str, level: str = "info") -> None:
     logging.basicConfig(format="%(message)s", stream=sys.stdout, level=_LEVELS[level])
+    for noisy in ("httpx", "httpcore", "uvicorn.access", "chromadb", "fastembed"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
     structlog.configure(
         processors=[
             merge_contextvars,

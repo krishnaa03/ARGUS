@@ -1,4 +1,11 @@
+FROM scratch AS certs
+
 FROM golang:1.23-alpine AS build
+ARG GOPROXY=https://proxy.golang.org,direct
+ENV GOPROXY=$GOPROXY
+RUN apk add --no-cache git ca-certificates
+COPY --from=certs / /usr/local/share/ca-certificates/
+RUN update-ca-certificates
 ARG SERVICE
 WORKDIR /src
 COPY go.mod go.sum ./
